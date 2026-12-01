@@ -328,10 +328,12 @@ gh review-kit comments list 123 --format json
 #### List Copilot code review comments on a pull request
 
 ```sh
-gh review-kit copilot comments [--repo REPO] [--pr PR] [--author AUTHORS] [--include-resolved] [--include-outdated] [--source SOURCE] [--evaluate[=copilot|claude]] [--alias-set NAME] [--batch] [--prompt PROMPT | --prompt-file FILE] [--bin BIN] [--agent AGENT] [--auto-approve] [--yolo] [--model MODEL] [--evaluate-timeout DURATION] [--sandbox] [--session-id ID] [--rubber-duck] [--language LANGUAGE] [--reply-reason] [--check-worktree] [--dryrun] [--json FIELDS] [-- AGENT_CLI_ARG...]
+gh review-kit copilot comments [--repo REPO] [--pr PR] [--author AUTHORS] [--include-bots] [--include-resolved] [--include-outdated] [--source SOURCE] [--evaluate[=copilot|claude]] [--alias-set NAME] [--batch] [--prompt PROMPT | --prompt-file FILE] [--bin BIN] [--agent AGENT] [--auto-approve] [--yolo] [--model MODEL] [--evaluate-timeout DURATION] [--sandbox] [--session-id ID] [--rubber-duck] [--language LANGUAGE] [--reply-reason] [--check-worktree] [--dryrun] [--json FIELDS] [-- AGENT_CLI_ARG...]
 ```
 
 List GitHub Copilot code review comments on a pull request.
+
+By default, only comments by the Copilot code review bot (or the logins given with `--author`) are listed. Use `--include-bots` to also list comments by any other bot account, such as third-party code review bots.
 
 By default, resolved and outdated review threads are excluded. Use `--evaluate` to additionally judge each comment with the [Copilot CLI](https://github.com/github/copilot-cli) (or with [Claude Code](https://docs.claude.com/en/docs/claude-code), see `--evaluate=claude`): comments judged invalid receive a thumbs-down reaction and have their review thread resolved with resolution reason `INVALID`; comments judged valid have their review thread resolved with resolution reason `ADDRESSED`; comments judged unclear have their review thread resolved with resolution reason `WONT_FIX` and no reaction. The prompt used to judge comments must be supplied with `--prompt` or `--prompt-file`; gh-review-kit does not ship a built-in evaluation prompt.
 
@@ -388,6 +390,7 @@ When run inside a local work tree of the repository, `--evaluate` first checks t
 - `--dryrun, -n`: Preview GitHub reactions, thread resolution, and replies without applying them (optional, default: false)
 - `--evaluate`: Judge each comment with the Copilot CLI or Claude Code and act on the verdict; use `--evaluate=copilot` or `--evaluate=claude` to pick the CLI (optional, default: not evaluated; `copilot` when given without a value)
 - `--evaluate-timeout`: Timeout for a single CLI evaluation, per comment; a batch run is given this much for every comment it covers (optional, default: `15m`)
+- `--include-bots`: Also include comments authored by any bot account, in addition to the `--author` matches (optional, default: false)
 - `--include-outdated`: Include comments whose review thread is outdated (optional, default: false)
 - `--include-resolved`: Include comments whose review thread is already resolved (optional, default: false)
 - `--language`: Language for the evaluation reason (optional, default: the evaluator CLI's default language)
@@ -415,6 +418,9 @@ gh review-kit copilot comments
 
 # List Copilot review comments including resolved and outdated threads
 gh review-kit copilot comments --pr 123 --include-resolved --include-outdated
+
+# List review comments by Copilot and any other bot account
+gh review-kit copilot comments --pr 123 --include-bots
 
 # Judge each comment with the Copilot CLI, with assisted permissions approving the tool calls judged safe
 gh review-kit copilot comments --pr 123 --evaluate --prompt-file ./judge-prompt.md --auto-approve

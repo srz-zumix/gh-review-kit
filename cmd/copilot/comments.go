@@ -24,6 +24,7 @@ func NewCommentsCmd() *cobra.Command {
 		repo            string
 		prIdentifier    string
 		authors         []string
+		includeBots     bool
 		includeResolved bool
 		includeOutdated bool
 		batch           bool
@@ -52,6 +53,10 @@ func NewCommentsCmd() *cobra.Command {
 		Use:   "comments [-- agent-cli-arg...]",
 		Short: "List Copilot code review comments on a pull request",
 		Long: `List GitHub Copilot code review comments on a pull request.
+
+By default, only comments by the Copilot code review bot (or the logins given
+with --author) are listed. Use --include-bots to also list comments by any
+other bot account, such as third-party code review bots.
 
 By default, resolved and outdated review threads are excluded. Each comment
 lists the skills, MCP servers, and custom instructions Copilot reported as its
@@ -240,6 +245,7 @@ skip the check.`,
 
 			comments, err := pkgcopilot.ListComments(ctx, client, repository, pr, pkgcopilot.ListOptions{
 				Authors:         authors,
+				IncludeBots:     includeBots,
 				IncludeResolved: includeResolved,
 				IncludeOutdated: includeOutdated,
 				WithAttribution: true,
@@ -391,6 +397,7 @@ skip the check.`,
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format 'owner/repo'")
 	f.StringVar(&prIdentifier, "pr", "", "Pull request number, URL, or branch name (default: current branch)")
 	f.StringSliceVar(&authors, "author", nil, "Comment author logins to match (default: the Copilot code review bot)")
+	f.BoolVar(&includeBots, "include-bots", false, "Also include comments authored by any bot account, in addition to the --author matches")
 	f.BoolVar(&includeResolved, "include-resolved", false, "Include comments whose review thread is already resolved")
 	f.BoolVar(&includeOutdated, "include-outdated", false, "Include comments whose review thread is outdated")
 	f.StringSliceVar(&sources, "source", nil, "Keep only comments whose Copilot code review sources match KIND or KIND:NAME (KIND: skill, mcp, custom_instructions), or none for comments without sources")

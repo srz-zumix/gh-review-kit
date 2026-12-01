@@ -14,6 +14,9 @@ type ListOptions struct {
 	// Authors overrides the default Copilot author login used to identify
 	// comments. When empty, DefaultAuthor is used.
 	Authors []string
+	// IncludeBots additionally includes comments authored by any bot account,
+	// regardless of Authors.
+	IncludeBots bool
 	// IncludeResolved includes comments whose review thread is already resolved.
 	IncludeResolved bool
 	// IncludeOutdated includes comments whose review thread is outdated.
@@ -27,7 +30,8 @@ type ListOptions struct {
 }
 
 // ListComments lists Copilot review comments for a pull request, filtered by
-// author login and, by default, excluding resolved and outdated threads.
+// author login (and optionally any bot author) and, by default, excluding
+// resolved and outdated threads.
 func ListComments(ctx context.Context, g *gh.GitHubClient, repo repository.Repository, pull_request any, opts ListOptions) ([]*Comment, error) {
 	authors := opts.Authors
 	if len(authors) == 0 {
@@ -48,7 +52,7 @@ func ListComments(ctx context.Context, g *gh.GitHubClient, repo repository.Repos
 			continue
 		}
 		for _, c := range thread.Comments {
-			if !isAuthorMatch(c.Author, authors) {
+			if !(opts.IncludeBots && c.AuthorBot) && !isAuthorMatch(c.Author, authors) {
 				continue
 			}
 			comments = append(comments, &Comment{

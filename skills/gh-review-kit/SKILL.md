@@ -726,6 +726,7 @@ gh review-kit copilot comments [flags] [-- agent-cli-arg...]
 | `--dryrun, -n` | Preview GitHub reactions, thread resolution, and replies without applying them (default: false) |
 | `--evaluate` | Judge each comment with the Copilot CLI or Claude Code and act on the verdict; use `--evaluate=copilot` or `--evaluate=claude` to pick the CLI (default: not evaluated; `copilot` when given without a value) |
 | `--evaluate-timeout` | Timeout for a single CLI evaluation, per comment; a batch run is given this much for every comment it covers (default: `15m`) |
+| `--include-bots` | Also include comments authored by any bot account, in addition to the `--author` matches (default: false) |
 | `--include-outdated` | Include comments whose review thread is outdated (default: false) |
 | `--include-resolved` | Include comments whose review thread is already resolved (default: false) |
 | `--language` | Language for the evaluation reason (default: the evaluator CLI's default language) |
@@ -750,6 +751,9 @@ gh review-kit copilot comments
 
 # List Copilot review comments including resolved and outdated threads
 gh review-kit copilot comments --pr 123 --include-resolved --include-outdated
+
+# List review comments by Copilot and any other bot account
+gh review-kit copilot comments --pr 123 --include-bots
 
 # List only comments Copilot attributed to a specific skill
 gh review-kit copilot comments --source skill:example-skill
