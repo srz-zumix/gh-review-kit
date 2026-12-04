@@ -15,7 +15,7 @@ type ListOptions struct {
 	// comments. When empty, DefaultAuthor is used.
 	Authors []string
 	// IncludeBots additionally includes comments authored by any bot account,
-	// regardless of Authors.
+	// in addition to the Authors matches.
 	IncludeBots bool
 	// IncludeResolved includes comments whose review thread is already resolved.
 	IncludeResolved bool
@@ -52,7 +52,8 @@ func ListComments(ctx context.Context, g *gh.GitHubClient, repo repository.Repos
 			continue
 		}
 		for _, c := range thread.Comments {
-			if !(opts.IncludeBots && c.AuthorBot) && !isAuthorMatch(c.Author, authors) {
+			include := isAuthorMatch(c.Author, authors) || (opts.IncludeBots && c.AuthorBot)
+			if !include {
 				continue
 			}
 			comments = append(comments, &Comment{

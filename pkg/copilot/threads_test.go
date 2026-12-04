@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"slices"
 	"testing"
 )
 
@@ -70,7 +71,7 @@ func TestListCommentsIncludeBots(t *testing.T) {
 			for _, c := range comments {
 				got = append(got, c.CommentID)
 			}
-			if fmt.Sprint(got) != fmt.Sprint(tt.want) {
+			if !slices.Equal(got, tt.want) {
 				t.Errorf("comment IDs = %v, want %v", got, tt.want)
 			}
 		})
