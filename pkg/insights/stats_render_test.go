@@ -51,3 +51,18 @@ func TestRenderStatsJSON(t *testing.T) {
 		t.Fatalf("unexpected decoded result: %+v", decoded)
 	}
 }
+
+func TestRenderStatsMarkdownEscapesTableData(t *testing.T) {
+	sr := render.NewStringRenderer(nil)
+	sr.Renderer.Markdown = true
+	result := &StatsResult{Rows: []StatRow{{Key: "heading|body", Count: 3}}}
+	if err := RenderStats(&sr.Renderer, result); err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(sr.Stdout.String()), "\n")
+	if len(lines) != 3 || !strings.Contains(lines[0], "KEY") ||
+		!strings.HasPrefix(lines[1], "|:---") ||
+		!strings.Contains(lines[2], `| heading\|body |`) {
+		t.Fatalf("unexpected Markdown table:\n%s", sr.Stdout.String())
+	}
+}

@@ -3,7 +3,6 @@ package insights
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -26,8 +25,7 @@ func NewBundleCmd() *cobra.Command {
 		untilFlag    string
 		minLength    int
 		includeBots  bool
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -80,19 +78,7 @@ record count, and byte size for reproducibility.`,
 			if err != nil {
 				return fmt.Errorf("failed to bundle dataset %q: %w", dataset, err)
 			}
-			r := render.NewRenderer(exporter)
-			if r.HasExporter() {
-				return r.RenderExportedData(manifest)
-			}
-			r.WriteLine(fmt.Sprintf("Wrote %d bundle(s) to %s", len(manifest.Bundles), outputDir))
-			for _, b := range manifest.Bundles {
-				if b.Group != "" {
-					r.WriteLine(fmt.Sprintf("  %s [%s] records=%d bytes=%d", b.File, b.Group, b.Records, b.Bytes))
-				} else {
-					r.WriteLine(fmt.Sprintf("  %s records=%d bytes=%d", b.File, b.Records, b.Bytes))
-				}
-			}
-			return nil
+			return insights.RenderBundle(render.NewRenderer(outputOpts), manifest, outputDir)
 		},
 	}
 
@@ -110,8 +96,6 @@ record count, and byte size for reproducibility.`,
 	f.StringVar(&untilFlag, "until", "", "Filter: created at or before this RFC3339 timestamp")
 	f.IntVar(&minLength, "min-length", 0, "Filter: minimum trimmed body length in bytes")
 	f.BoolVar(&includeBots, "include-bots", false, "Include bot-authored comments")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }

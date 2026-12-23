@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	ghrepo "github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	pkgcopilot "github.com/srz-zumix/gh-review-kit/pkg/copilot"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -46,7 +46,7 @@ func NewCommentsCmd() *cobra.Command {
 		replyReason     bool
 		checkWorktree   bool
 		sources         []string
-		opts            struct{ Exporter cmdutil.Exporter }
+		opts            render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -255,7 +255,7 @@ skip the check.`,
 				return fmt.Errorf("failed to list copilot review comments for pull request #%d: %w", pr.GetNumber(), err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 
 			if !evaluate {
 				return pkgcopilot.RenderComments(renderer, comments)
@@ -421,7 +421,7 @@ skip the check.`,
 	f.StringVar(&language, "language", "", "Language for the evaluation reason (default: the evaluator CLI's default language)")
 	f.BoolVarP(&replyReason, "reply-reason", "r", false, "Post each evaluation reason as a reply in its review thread (requires --evaluate)")
 	f.BoolVar(&checkWorktree, "check-worktree", true, "With --evaluate, verify that a local work tree of the repository is on the pull request's head branch and contains its latest commit")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

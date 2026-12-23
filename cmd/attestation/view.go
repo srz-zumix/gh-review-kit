@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/attestation"
@@ -150,8 +149,7 @@ func NewViewCmd() *cobra.Command {
 		repo         string
 		pr           string
 		maxAssetSize int64
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -187,7 +185,7 @@ files have no external tool dependency.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := cmd.Context()
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(outputOpts)
 
 			if pr != "" && len(args) > 0 {
 				return fmt.Errorf("cannot specify both an input file or asset URL argument and --pr")
@@ -256,9 +254,7 @@ files have no external tool dependency.`,
 	f.StringVarP(&repo, "repo", "R", "", "Repository for GitHub authentication (PR API access and asset downloads), [HOST/]OWNER/REPO (default: current repository or derived from --pr/the asset URL)")
 	f.StringVar(&pr, "pr", "", "Scan a pull request's attachments for Git provenance metadata (number, URL, or branch name; mutually exclusive with <input-file>/<asset-url>)")
 	f.Int64Var(&maxAssetSize, "max-asset-size", 0, "In --pr mode, skip assets whose server-reported size exceeds this many bytes instead of downloading them (0: no limit)")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 
 	return cmd
 }

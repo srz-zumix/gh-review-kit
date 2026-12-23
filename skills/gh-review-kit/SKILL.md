@@ -99,7 +99,7 @@ gh review-kit attestation set (--pr PR | --issue ISSUE) [<asset-url> [--output O
 | --- | --- |
 | `--comment` | Freeform comment to embed alongside the Git provenance tags (default: none) |
 | `--force` | Overwrite the output file if it already exists (default: false) |
-| `--format` | Output format: `text`, `json` (default: `text`); in `--pr`/`--issue` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `old_url=`/`new_url=` and its tags, or `skipped=<reason>` / `error=<message>` |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`); in `--pr`/`--issue` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `old_url=`/`new_url=` and its tags, or `skipped=<reason>` / `error=<message>` |
 | `--issue` | Re-embed and re-upload the attachments of an issue, rewriting its links (number or URL; mutually exclusive with `--pr`) |
 | `--max-asset-size` | In `--pr`/`--issue` mode, skip attachments whose server-reported size exceeds this many bytes instead of downloading them (default: `0` = no limit) |
 | `-o`, `--output` | Output file path (required for `<input-file>`, optional for a single `<asset-url>`) |
@@ -156,7 +156,7 @@ gh review-kit attestation view [<input-file> | <asset-url>] [flags]
 
 | Flag | Description |
 | --- | --- |
-| `--format` | Output format: `text`, `json` (default: `text`); `text` renders `key=value` lines. In `--pr` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `location_url=<url>` linking to the comment (or the pull request itself for the body), and then its tags, `no attestation found`, or `error=<message>` |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`); `text` renders `key=value` lines. In `--pr` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `location_url=<url>` linking to the comment (or the pull request itself for the body), and then its tags, `no attestation found`, or `error=<message>` |
 | `--max-asset-size` | In `--pr` mode, skip assets whose server-reported size exceeds this many bytes instead of downloading them (default: `0` = no limit) |
 | `--pr` | Scan a pull request's attachments for Git provenance metadata (number, URL, or branch name; mutually exclusive with `<input-file>`/`<asset-url>`) |
 | `-R`, `--repo` | Repository for GitHub authentication (`--pr` API access and asset downloads), `[HOST/]OWNER/REPO` (default: current repository, or derived from `--pr`/the asset URL) |
@@ -198,6 +198,7 @@ gh review-kit checks list [pull-request-identifier] [flags]
 | `--color` | Color output: always, never, auto (default: auto) |
 | `--conclusion, -c` | Filter by conclusion: success, failure, neutral, cancelled, skipped, timed_out, action_required |
 | `--details, -d` | Show detailed information (status icon, run ID, job ID, timestamps, URLs) (default: false) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--headers, -H` | Columns to display (NAME, STATUS, CONCLUSION, RUN_ID, JOB_ID, STARTED_AT, ELAPSED, DETAILS_URL, etc.) |
 | `--no-required` | Show only non-required check runs |
 | `--repo, -R` | Repository in the format 'owner/repo' (default: current repository) |
@@ -307,7 +308,7 @@ gh review-kit comments list [pull-request-identifier] [flags]
 | --- | --- |
 | `--color` | Color output: always, never, auto (default: auto) |
 | `--comment-types` | Comment types to include, repeatable (default: all). Allowed: `review_body`, `review_comment`, `issue_comment` |
-| `--format` | Output format: `json` (omit for text output) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--include-bots` | Include comments authored by bot users (default: false) |
 | `--min-length` | Skip comments whose trimmed body is shorter than this many bytes (default: 0) |
 | `--no-redact` | Disable conservative secret/token redaction (default: false) |
@@ -346,7 +347,7 @@ gh review-kit insights estimate [flags]
 | Flag | Description |
 | --- | --- |
 | `--comment-types` | Comment types to estimate (default: all). Allowed: `review_body`, `review_comment`, `issue_comment` |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--labels` | Include only PRs that have at least one of the given labels |
 | `--limit` | Cap PR count to consider (default: 0 = no cap) |
 | `--merged` | Include only merged pull requests (default: false) |
@@ -439,7 +440,7 @@ gh review-kit insights validate --dataset DIR [flags]
 | Flag | Description |
 | --- | --- |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--strict` | Exit non-zero when any issue is reported (default: false) |
 
 ### Examples
@@ -468,7 +469,7 @@ gh review-kit insights stats --dataset DIR [flags]
 | Flag | Description |
 | --- | --- |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--group-by` | Grouping key: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort` (default: `comment_type`) |
 | `--min-count` | Drop rows with fewer than this many records (default: 0) |
 | `--top` | Keep only the top N rows after sorting (default: 0 = keep all) |
@@ -549,7 +550,7 @@ gh review-kit insights bundle --dataset DIR --output-dir DIR [flags]
 | `--authors` | Filter by authors |
 | `--comment-types` | Filter by comment types (review_body, review_comment, issue_comment) |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Summary format: `text`, `json` (default: `text`) |
+| `--format` | Summary format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--group-by` | Grouping key: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort` (empty = single stream) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--max-bytes` | Maximum bytes per bundle (default: 0 = no byte cap) |
@@ -591,7 +592,7 @@ gh review-kit insights suggest-rules --dataset DIR [flags]
 | `--comment-types` | Filter by comment types |
 | `--dataset` | Dataset directory (required) |
 | `--examples` | Number of evidence examples per topic (default: 3) |
-| `--format` | Output format: `text`, `json`, `markdown` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--min-count` | Drop topics matched fewer than this many times (default: 3) |
 | `--min-length` | Minimum trimmed body length in bytes (default: 0) |
@@ -633,7 +634,7 @@ gh review-kit insights report --dataset DIR [flags]
 | `--comment-types` | Filter by comment types |
 | `--dataset` | Dataset directory (required) |
 | `--examples` | Number of evidence examples per topic (default: 3) |
-| `--format` | Output format: `markdown`, `json` (default: `markdown`) |
+| `--format` | Output format: `markdown` (alias `md`), `json` (default: `markdown`) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--min-count` | Drop topics matched fewer than this many times (default: 3) |
 | `--min-length` | Minimum trimmed body length in bytes (default: 0) |
@@ -725,6 +726,7 @@ gh review-kit copilot comments [flags] [-- agent-cli-arg...]
 | `--check-worktree` | With `--evaluate`, verify that a local work tree of the repository is on the pull request's head branch and contains its latest commit (default: true) |
 | `--dryrun, -n` | Preview GitHub reactions, thread resolution, and replies without applying them (default: false) |
 | `--evaluate` | Judge each comment with the Copilot CLI or Claude Code and act on the verdict; use `--evaluate=copilot` or `--evaluate=claude` to pick the CLI (default: not evaluated; `copilot` when given without a value) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--evaluate-timeout` | Timeout for a single CLI evaluation, per comment; a batch run is given this much for every comment it covers (default: `15m`) |
 | `--include-bots` | Also include comments authored by any bot account, in addition to the `--author` matches (default: false) |
 | `--include-outdated` | Include comments whose review thread is outdated (default: false) |
@@ -942,7 +944,7 @@ gh review-kit copilot settings set [flags]
 | --- | --- |
 | `--custom-instructions` | Use repository custom instructions in Copilot code review (default: unchanged) |
 | `--effort, -e` | Review effort: `adaptive`, `lite`, `balanced`, `max`, or `inherit` to clear it (default: unchanged) |
-| `--format` | Output format: `json` (omit for text output) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--mcp` | Use MCP servers in Copilot code review (default: unchanged) |
 | `--org` | Organization in the format '[HOST/]ORG' (mutually exclusive with `--repo`) |
 | `--repo, -R` | Repository in the format 'owner/repo' (default: current repository) |
@@ -981,7 +983,7 @@ gh review-kit copilot settings view [flags]
 
 | Flag | Description |
 | --- | --- |
-| `--format` | Output format: `json` (omit for text output) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--org` | Organization in the format '[HOST/]ORG' (mutually exclusive with `--repo`) |
 | `--repo, -R` | Repository in the format 'owner/repo' (default: current repository) |
 
@@ -1018,7 +1020,7 @@ gh review-kit copilot status [pull-request-number] [flags]
 
 | Flag | Description |
 | --- | --- |
-| `--format` | Output format: `json` (omit for text output) |
+| `--format` | Output format: `json`, `markdown` (alias `md`; omit for text output) |
 | `--repo, -R` | Repository in the format 'owner/repo' (default: current repository) |
 
 ### Examples

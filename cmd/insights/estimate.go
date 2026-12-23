@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -26,8 +25,7 @@ func NewEstimateCmd() *cobra.Command {
 		commentTypes []string
 		limit        int
 		sampleSize   int
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -78,7 +76,7 @@ limits or running out of REST quota mid-run.`,
 			if err != nil {
 				return fmt.Errorf("failed to estimate: %w", err)
 			}
-			return writeEstimateOutput(render.NewRenderer(exporter), result)
+			return writeEstimateOutput(render.NewRenderer(outputOpts), result)
 		},
 	}
 
@@ -92,9 +90,7 @@ limits or running out of REST quota mid-run.`,
 	f.StringSliceVar(&commentTypes, "comment-types", nil, "Comment types to estimate (default: all). Allowed: review_body, review_comment, issue_comment")
 	f.IntVar(&limit, "limit", 0, "Cap PR count to consider (0 = no cap)")
 	f.IntVar(&sampleSize, "sample-size", 5, "Number of PRs to sample for averages")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }
 
@@ -120,8 +116,15 @@ func writeEstimateOutput(r *render.Renderer, result *insights.EstimateResult) er
 	if err := tw.Render(); err != nil {
 		return err
 	}
+	if r.Markdown && len(result.Warnings) > 0 {
+		r.WriteLine("")
+	}
 	for _, msg := range result.Warnings {
-		r.WriteLine("WARNING: " + msg)
+		if r.Markdown {
+			r.WriteLine("- **Warning:** " + render.EscapeMarkdownText(msg))
+		} else {
+			r.WriteLine("WARNING: " + msg)
+		}
 	}
 	return nil
 }

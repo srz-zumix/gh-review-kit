@@ -3,7 +3,6 @@ package attestation
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/attestation"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -46,8 +45,7 @@ func NewSetCmd() *cobra.Command {
 		comment      string
 		maxAssetSize int64
 		force        bool
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -111,7 +109,7 @@ JPEG files have no external tool dependency.`,
 				if isReadonly() {
 					return fmt.Errorf("attestation set cannot run in read-only mode because it writes a local file")
 				}
-				return runLocalSet(cmd, args[0], output, repoDir, comment, force, exporter)
+				return runLocalSet(cmd, args[0], output, repoDir, comment, force, outputOpts)
 			}
 
 			if isReadonly() {
@@ -161,7 +159,7 @@ JPEG files have no external tool dependency.`,
 				return fmt.Errorf("failed to re-embed attestations for %q: %w", target, err)
 			}
 
-			return attestation.RenderAssetUpdates(render.NewRenderer(exporter), updates)
+			return attestation.RenderAssetUpdates(render.NewRenderer(outputOpts), updates)
 		},
 	}
 
@@ -174,16 +172,14 @@ JPEG files have no external tool dependency.`,
 	f.StringVarP(&repo, "repo", "R", "", "Repository for GitHub authentication and asset uploads, [HOST/]OWNER/REPO (default: current repository or derived from --pr/--issue)")
 	f.StringVarP(&repoDir, "repo-dir", "C", "", "Git repository directory to collect provenance from (default: current directory)")
 	f.StringVar(&comment, "comment", "", "Freeform comment to embed alongside the Git provenance tags (optional, default: none)")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 
 	return cmd
 }
 
 // runLocalSet embeds provenance metadata into a local file and writes the
 // result to output.
-func runLocalSet(cmd *cobra.Command, input, output, repoDir, comment string, force bool, exporter cmdutil.Exporter) error {
+func runLocalSet(cmd *cobra.Command, input, output, repoDir, comment string, force bool, outputOpts render.RendererOptions) error {
 	if output == "" {
 		return fmt.Errorf("--output is required")
 	}
@@ -203,7 +199,5 @@ func runLocalSet(cmd *cobra.Command, input, output, repoDir, comment string, for
 		logger.Warn(warning)
 	}
 
-	r := render.NewRenderer(exporter)
-	r.WriteLine(fmt.Sprintf("Wrote %s", result.Output))
-	return attestation.Render(r, result.Tags)
+	return attestation.RenderEmbedResult(render.NewRenderer(outputOpts), result)
 }

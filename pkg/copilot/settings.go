@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/cli/go-gh/v2/pkg/repository"
+	"github.com/srz-zumix/gh-review-kit/internal/output"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -88,13 +89,14 @@ func RenderRepositorySettings(r *render.Renderer, s *gh.RepositoryCopilotCodeRev
 	if r.HasExporter() {
 		return r.RenderExportedData(s)
 	}
-	r.WriteLine(fmt.Sprintf("review_effort=%s", s.ReviewEffort.Effective))
-	r.WriteLine(fmt.Sprintf("review_effort_configured=%s", valueOrEmpty(s.ReviewEffort.Configured)))
-	r.WriteLine(fmt.Sprintf("available_review_efforts=%s", strings.Join(s.AvailableReviewEfforts, ",")))
-	r.WriteLine(fmt.Sprintf("severity_filter=%s", s.SeverityFilter))
-	r.WriteLine(fmt.Sprintf("custom_instructions_enabled=%t", s.CustomInstructionsEnabled))
-	r.WriteLine(fmt.Sprintf("mcp_enabled=%t", s.MCPEnabled))
-	return nil
+	return output.Text(r, func(line func(string)) {
+		line(fmt.Sprintf("review_effort=%s", s.ReviewEffort.Effective))
+		line(fmt.Sprintf("review_effort_configured=%s", valueOrEmpty(s.ReviewEffort.Configured)))
+		line(fmt.Sprintf("available_review_efforts=%s", strings.Join(s.AvailableReviewEfforts, ",")))
+		line(fmt.Sprintf("severity_filter=%s", s.SeverityFilter))
+		line(fmt.Sprintf("custom_instructions_enabled=%t", s.CustomInstructionsEnabled))
+		line(fmt.Sprintf("mcp_enabled=%t", s.MCPEnabled))
+	})
 }
 
 // RenderOrganizationSettings writes organization settings as "key=value"
@@ -104,11 +106,12 @@ func RenderOrganizationSettings(r *render.Renderer, s *gh.OrganizationCopilotCod
 		return r.RenderExportedData(s)
 	}
 	e := s.DefaultReviewEffort
-	r.WriteLine(fmt.Sprintf("default_review_effort=%s", e.Effective))
-	r.WriteLine(fmt.Sprintf("default_review_effort_configured=%s", valueOrEmpty(e.Configured)))
-	r.WriteLine(fmt.Sprintf("github_default_review_effort=%s", e.GitHubDefault))
-	r.WriteLine(fmt.Sprintf("editable=%t", e.Editable))
-	r.WriteLine(fmt.Sprintf("managed_by=%s", e.ManagedBy))
-	r.WriteLine(fmt.Sprintf("available_review_efforts=%s", strings.Join(s.AvailableReviewEfforts, ",")))
-	return nil
+	return output.Text(r, func(line func(string)) {
+		line(fmt.Sprintf("default_review_effort=%s", e.Effective))
+		line(fmt.Sprintf("default_review_effort_configured=%s", valueOrEmpty(e.Configured)))
+		line(fmt.Sprintf("github_default_review_effort=%s", e.GitHubDefault))
+		line(fmt.Sprintf("editable=%t", e.Editable))
+		line(fmt.Sprintf("managed_by=%s", e.ManagedBy))
+		line(fmt.Sprintf("available_review_efforts=%s", strings.Join(s.AvailableReviewEfforts, ",")))
+	})
 }

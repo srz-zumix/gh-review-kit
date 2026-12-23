@@ -80,7 +80,7 @@ Requires `ffmpeg` and `ffprobe` to be available on `PATH` for video files; PNG a
 
 - `--comment`: Freeform comment to embed alongside the Git provenance tags (optional, default: none)
 - `--force`: Overwrite the output file if it already exists (optional, default: false)
-- `--format`: Output format: `text`, `json` (optional, default: `text`); in `--pr`/`--issue` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `old_url=`/`new_url=` and its tags, or `skipped=<reason>` / `error=<message>`
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`); in `--pr`/`--issue` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `old_url=`/`new_url=` and its tags, or `skipped=<reason>` / `error=<message>`
 - `--issue`: Re-embed and re-upload the attachments of an issue, rewriting its links (number or URL; optional, mutually exclusive with `--pr`)
 - `--max-asset-size`: In `--pr`/`--issue` mode, skip attachments whose server-reported size exceeds this many bytes instead of downloading them (optional, default: `0` = no limit)
 - `-o`, `--output`: Output file path (required for `<input-file>`, optional for a single `<asset-url>`)
@@ -125,7 +125,7 @@ Requires `ffprobe` to be available on `PATH` for video files; PNG and JPEG files
 
 **Options:**
 
-- `--format`: Output format: `text`, `json` (optional, default: `text`); `text` renders `key=value` lines. In `--pr` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `location_url=<url>` linking to the comment (or the pull request itself for the body), and then its tags, `no attestation found`, or `error=<message>`
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`); `text` renders `key=value` lines. In `--pr` mode each asset is a block starting with a `<filename> (<location>)` header, followed by `location_url=<url>` linking to the comment (or the pull request itself for the body), and then its tags, `no attestation found`, or `error=<message>`
 - `--max-asset-size`: In `--pr` mode, skip assets whose server-reported size exceeds this many bytes instead of downloading them (optional, default: `0` = no limit)
 - `--pr`: Scan a pull request's attachments for Git provenance metadata (number, URL, or branch name; optional, mutually exclusive with `<input-file>`/`<asset-url>`)
 - `-R`, `--repo`: Repository for GitHub authentication (`--pr` API access and asset downloads), `[HOST/]OWNER/REPO` (optional, default: current repository, or derived from `--pr`/the asset URL)
@@ -151,8 +151,11 @@ gh review-kit attestation view --pr 123 -R owner/repo --format json
 #### List check runs for a pull request
 
 ```sh
-gh review-kit checks list [pull-request-identifier] [--repo REPO] [--status STATUS] [--conclusion CONCLUSION] [--headers HEADERS] [--all] [--required|--no-required] [--details] [--color COLOR]
+gh review-kit checks list [pull-request-identifier] [--repo REPO] [--status STATUS] [--conclusion CONCLUSION] [--headers HEADERS] [--all] [--required|--no-required] [--details] [--color COLOR] [--format FORMAT]
 ```
+
+Use `--format markdown` (or `md`) for a Markdown table or `--format json`
+for JSON. Omit `--format` for the text table.
 
 List check runs for a pull request.
 
@@ -273,7 +276,7 @@ gh review-kit checks failure 123 --repo owner-name/repo-name
 #### List review feedback on a pull request
 
 ```sh
-gh review-kit comments list [pull-request-identifier] [--repo REPO] [--comment-types TYPES] [--include-bots] [--min-length N] [--path PREFIX] [--no-redact] [--color COLOR] [--format json]
+gh review-kit comments list [pull-request-identifier] [--repo REPO] [--comment-types TYPES] [--include-bots] [--min-length N] [--path PREFIX] [--no-redact] [--color COLOR] [--format FORMAT]
 ```
 
 List every kind of review feedback on a pull request: review bodies, inline review comments, and PR issue comments, merged into a single list ordered by creation time.
@@ -291,7 +294,7 @@ The pull request can be specified by:
 
 - `--color`: Color output: always, never, auto (optional, default: auto)
 - `--comment-types`: Comment types to include, repeatable (optional, default: all). Allowed: `review_body`, `review_comment`, `issue_comment`
-- `--format`: Output format: `json` (optional; omit for text output)
+- `--format`: Output format: `json`, `markdown` (alias `md`; optional; omit for text output)
 - `--include-bots`: Include comments authored by bot users (optional, default: false)
 - `--min-length`: Skip comments whose trimmed body is shorter than this many bytes (optional, default: 0)
 - `--no-redact`: Disable conservative secret/token redaction (optional, default: false)
@@ -328,7 +331,7 @@ gh review-kit comments list 123 --format json
 #### List Copilot code review comments on a pull request
 
 ```sh
-gh review-kit copilot comments [--repo REPO] [--pr PR] [--author AUTHORS] [--include-bots] [--include-resolved] [--include-outdated] [--source SOURCE] [--evaluate[=copilot|claude]] [--alias-set NAME] [--batch] [--prompt PROMPT | --prompt-file FILE] [--bin BIN] [--agent AGENT] [--auto-approve] [--yolo] [--model MODEL] [--evaluate-timeout DURATION] [--sandbox] [--session-id ID] [--rubber-duck] [--language LANGUAGE] [--reply-reason] [--check-worktree] [--dryrun] [--json FIELDS] [-- AGENT_CLI_ARG...]
+gh review-kit copilot comments [--repo REPO] [--pr PR] [--author AUTHORS] [--include-bots] [--include-resolved] [--include-outdated] [--source SOURCE] [--evaluate[=copilot|claude]] [--alias-set NAME] [--batch] [--prompt PROMPT | --prompt-file FILE] [--bin BIN] [--agent AGENT] [--auto-approve] [--yolo] [--model MODEL] [--evaluate-timeout DURATION] [--sandbox] [--session-id ID] [--rubber-duck] [--language LANGUAGE] [--reply-reason] [--check-worktree] [--dryrun] [--format FORMAT] [-- AGENT_CLI_ARG...]
 ```
 
 List GitHub Copilot code review comments on a pull request.
@@ -389,6 +392,7 @@ When run inside a local work tree of the repository, `--evaluate` first checks t
 - `--check-worktree`: With `--evaluate`, verify that a local work tree of the repository is on the pull request's head branch and contains its latest commit (optional, default: true)
 - `--dryrun, -n`: Preview GitHub reactions, thread resolution, and replies without applying them (optional, default: false)
 - `--evaluate`: Judge each comment with the Copilot CLI or Claude Code and act on the verdict; use `--evaluate=copilot` or `--evaluate=claude` to pick the CLI (optional, default: not evaluated; `copilot` when given without a value)
+- `--format`: Output format: `json`, `markdown` (alias `md`; optional; omit for text output)
 - `--evaluate-timeout`: Timeout for a single CLI evaluation, per comment; a batch run is given this much for every comment it covers (optional, default: `15m`)
 - `--include-bots`: Also include comments authored by any bot account, in addition to the `--author` matches (optional, default: false)
 - `--include-outdated`: Include comments whose review thread is outdated (optional, default: false)
@@ -588,7 +592,7 @@ gh review-kit copilot review-request 123 --effort adaptive
 #### Change GitHub Copilot code review settings of a repository or organization
 
 ```sh
-gh review-kit copilot settings set [--repo REPO | --org ORG] [--effort EFFORT] [--severity-filter FILTER] [--custom-instructions[=true|false]] [--mcp[=true|false]] [--format json]
+gh review-kit copilot settings set [--repo REPO | --org ORG] [--effort EFFORT] [--severity-filter FILTER] [--custom-instructions[=true|false]] [--mcp[=true|false]] [--format FORMAT]
 ```
 
 Change the Copilot code review settings of a repository or an organization. Only the flags you pass are changed, and at least one is required. For a repository you can set `--effort`, `--severity-filter`, `--custom-instructions`, and `--mcp`. With `--org` only `--effort` is accepted, and it sets the organization's default review effort. Pass `--effort adaptive` to let Copilot choose the review effort for each pull request based on its complexity and risk. Pass `--effort inherit` to clear the configured value and fall back to the inherited default. The updated settings are printed.
@@ -601,7 +605,7 @@ Repository settings need the Administration permission (write) on the repository
 
 - `--custom-instructions`: Use repository custom instructions in Copilot code review (optional, default: unchanged)
 - `--effort, -e`: Review effort: `adaptive`, `lite`, `balanced`, `max`, or `inherit` to clear it (optional, default: unchanged)
-- `--format`: Output format: `json` (optional; omit for text output)
+- `--format`: Output format: `json`, `markdown` (alias `md`; optional; omit for text output)
 - `--mcp`: Use MCP servers in Copilot code review (optional, default: unchanged)
 - `--org`: Organization in the format '[HOST/]ORG' (optional, mutually exclusive with `--repo`)
 - `--repo, -R`: Repository in the format 'owner/repo' (optional, defaults to current repository)
@@ -629,7 +633,7 @@ gh review-kit copilot settings set --org example-org --effort balanced
 #### Show GitHub Copilot code review settings of a repository or organization
 
 ```sh
-gh review-kit copilot settings view [--repo REPO | --org ORG] [--format json]
+gh review-kit copilot settings view [--repo REPO | --org ORG] [--format FORMAT]
 ```
 
 Show the Copilot code review settings of a repository or an organization. For a repository, the output includes the configured and effective review effort, the available review efforts, the severity filter, and whether custom instructions and MCP servers are used. With `--org`, the output shows the organization's default review effort, the GitHub default, whether it can be edited, and who manages it.
@@ -638,7 +642,7 @@ Repository settings need the Administration permission (read) on the repository.
 
 **Options:**
 
-- `--format`: Output format: `json` (optional; omit for text output)
+- `--format`: Output format: `json`, `markdown` (alias `md`; optional; omit for text output)
 - `--org`: Organization in the format '[HOST/]ORG' (optional, mutually exclusive with `--repo`)
 - `--repo, -R`: Repository in the format 'owner/repo' (optional, defaults to current repository)
 
@@ -658,7 +662,7 @@ gh review-kit copilot settings view --org example-org
 #### Show the GitHub Copilot code review status of a pull request
 
 ```sh
-gh review-kit copilot status [pull-request-number] [--repo REPO] [--format json]
+gh review-kit copilot status [pull-request-number] [--repo REPO] [--format FORMAT]
 ```
 
 Show where GitHub Copilot's code review of a pull request stands, together with the number of Copilot review comments and how many of them are still unresolved. If `pull-request-number` is omitted, the pull request for the current branch is used.
@@ -684,7 +688,7 @@ The reported status is one of:
 
 **Options:**
 
-- `--format`: Output format: `json` (optional; omit for text output)
+- `--format`: Output format: `json`, `markdown` (alias `md`; optional; omit for text output)
 - `--repo, -R`: Repository in the format 'owner/repo' (optional, defaults to current repository)
 
 **Examples:**
@@ -716,7 +720,7 @@ Estimate how much GitHub API work a future `insights extract` run with the same 
 **Options:**
 
 - `--comment-types`: Comment types to estimate (optional, default: all). Allowed: `review_body`, `review_comment`, `issue_comment`
-- `--format`: Output format: `text`, `json` (optional, default: `text`)
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`)
 - `--labels`: Include only PRs that have at least one of the given labels (optional)
 - `--limit`: Cap PR count to consider (optional, default: 0 = no cap)
 - `--merged`: Include only merged pull requests (optional, default: false)
@@ -807,7 +811,7 @@ Validate the schema and integrity of a comments dataset directory. Checks includ
 **Options:**
 
 - `--dataset`: Dataset directory (required)
-- `--format`: Output format: `text`, `json` (optional, default: `text`)
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`)
 - `--strict`: Exit non-zero when any issue is reported (optional, default: false)
 
 **Examples:**
@@ -836,7 +840,7 @@ Aggregate counts over a comments dataset and rank rows by frequency. Useful befo
 **Options:**
 
 - `--dataset`: Dataset directory (required)
-- `--format`: Output format: `text`, `json` (optional, default: `text`)
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`)
 - `--group-by`: Grouping key: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort` (optional, default: `comment_type`)
 - `--min-count`: Drop rows with fewer than this many records (optional, default: 0)
 - `--top`: Keep only the top N rows after sorting (optional, default: 0 = keep all)
@@ -927,7 +931,7 @@ Split a comments dataset into smaller JSONL bundles for parallel LLM/Agent analy
 - `--authors`: Filter by authors (optional)
 - `--comment-types`: Filter by comment types (optional). Allowed: `review_body`, `review_comment`, `issue_comment`
 - `--dataset`: Dataset directory (required)
-- `--format`: Summary format: `text`, `json` (optional, default: `text`)
+- `--format`: Summary format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`)
 - `--group-by`: Grouping key (optional, default: empty = single stream). Allowed: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort`
 - `--include-bots`: Include bot-authored comments (optional, default: false)
 - `--max-bytes`: Maximum bytes per bundle (optional, default: 0 = no byte cap)
@@ -985,7 +989,7 @@ A topics file looks like:
 - `--comment-types`: Filter by comment types (optional)
 - `--dataset`: Dataset directory (required)
 - `--examples`: Number of evidence examples to include per topic (optional, default: 3)
-- `--format`: Output format: `text`, `json`, `markdown` (optional, default: `text`)
+- `--format`: Output format: `text`, `json`, `markdown` (alias `md`; optional, default: `text`)
 - `--include-bots`: Include bot-authored comments (optional, default: false)
 - `--min-count`: Drop topics matched fewer than this many times (optional, default: 3)
 - `--min-length`: Minimum trimmed body length in bytes (optional, default: 0)
@@ -1025,7 +1029,7 @@ Generate a deterministic Markdown or JSON report from a comments dataset. The re
 - `--comment-types`: Filter by comment types (optional)
 - `--dataset`: Dataset directory (required)
 - `--examples`: Number of evidence examples to include per topic (optional, default: 3)
-- `--format`: Output format: `markdown`, `json` (optional, default: `markdown`)
+- `--format`: Output format: `markdown` (alias `md`), `json` (optional, default: `markdown`)
 - `--include-bots`: Include bot-authored comments (optional, default: false)
 - `--min-count`: Drop topics matched fewer than this many times (optional, default: 3)
 - `--min-length`: Minimum trimmed body length in bytes (optional, default: 0)

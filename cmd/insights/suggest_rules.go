@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewSuggestRulesCmd creates the 'insights suggest-rules' command.
@@ -20,8 +21,7 @@ func NewSuggestRulesCmd() *cobra.Command {
 		minReviewers int
 		examples     int
 		output       string
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 		commentTypes []string
 		reviewStates []string
 		paths        []string
@@ -88,7 +88,7 @@ URLs. No fuzzy clustering or embeddings are used; the output is reproducible.`,
 			if err != nil {
 				return fmt.Errorf("failed to suggest rules: %w", err)
 			}
-			return writeRulesOutput(cmd, result, output, format, exporter)
+			return writeRulesOutput(cmd, result, output, outputOpts.Format, outputOpts.Exporter)
 		},
 	}
 
@@ -106,9 +106,7 @@ URLs. No fuzzy clustering or embeddings are used; the output is reproducible.`,
 	f.StringVar(&untilFlag, "until", "", "Filter: created at or before this RFC3339 timestamp")
 	f.IntVar(&minLength, "min-length", 0, "Filter: minimum trimmed body length in bytes")
 	f.BoolVar(&includeBots, "include-bots", false, "Include bot-authored comments")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text", "markdown"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }
 
@@ -128,7 +126,7 @@ func writeRulesOutput(cmd *cobra.Command, r *insights.SuggestRulesResult, output
 		return enc.Encode(r)
 	}
 	switch format {
-	case "markdown":
+	case render.FormatMarkdown, render.FormatMarkdownShort:
 		report := &insights.Report{Dataset: r.Dataset, Rules: r, Stats: map[string]*insights.StatsResult{}}
 		return insights.WriteReportMarkdown(w, report)
 	default:

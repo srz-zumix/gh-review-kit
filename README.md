@@ -48,6 +48,19 @@ The following are usage summaries. Brackets denote optional arguments or flags;
 `--dataset DIR` and other unbracketed arguments are required. Omitted flags use
 their documented defaults in the [command reference](docs/commands.md).
 
+Use `--format markdown` (or `--format md`) with `attestation set` and `view`,
+`checks list`, `comments list`, `copilot comments`, `copilot status`,
+`copilot settings set` and `view`, and `insights bundle`, `estimate`, `report`,
+`stats`, `suggest-rules`, and `validate`. Tables become Markdown tables;
+multiline text such as review comments is preserved in fenced code blocks.
+The default is text except for `insights report`, which defaults to Markdown.
+`insights sample` remains JSONL by default and also supports JSON.
+
+```sh
+gh review-kit checks list 123 --format markdown
+gh review-kit insights stats --dataset ./dataset --format markdown
+```
+
 ### attestation
 
 #### Display embedded Git provenance
@@ -58,7 +71,7 @@ gh review-kit attestation view [FILE | ASSET_URL] [--pr PR] [flags]
 
 Read metadata from a local video or image, a GitHub asset, or all attachments on
 a PR with `--pr`. Video inspection requires `ffprobe`; `--format` selects text
-(default) or JSON.
+(default), JSON, or Markdown.
 
 #### Embed Git provenance
 
@@ -101,7 +114,8 @@ gh review-kit comments list [PR] [flags]
 ```
 
 Combine review bodies, inline comments, and issue comments; filter by type or
-path, include bots, or export JSON. Omitting `PR` uses the current branch.
+path, include bots, or export JSON or Markdown. Omitting `PR` uses the current
+branch.
 
 ### copilot
 
