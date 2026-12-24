@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	pkgcopilot "github.com/srz-zumix/gh-review-kit/pkg/copilot"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -16,7 +16,7 @@ func NewViewCmd() *cobra.Command {
 	var (
 		repo string
 		org  string
-		opts struct{ Exporter cmdutil.Exporter }
+		opts render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -42,7 +42,7 @@ GitHub App and fine-grained tokens are not supported.`,
 				return fmt.Errorf("failed to create GitHub client: %w", err)
 			}
 			ctx := context.Background()
-			r := render.NewRenderer(opts.Exporter)
+			r := render.NewRenderer(opts)
 
 			if org != "" {
 				s, err := gh.GetOrganizationCopilotCodeReviewSettings(ctx, client, target)
@@ -63,7 +63,7 @@ GitHub App and fine-grained tokens are not supported.`,
 	f.StringVar(&org, "org", "", "Organization in the format '[HOST/]ORG'")
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format 'owner/repo'")
 	cmd.MarkFlagsMutuallyExclusive("org", "repo")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

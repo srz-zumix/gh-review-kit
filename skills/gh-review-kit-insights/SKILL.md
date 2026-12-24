@@ -136,7 +136,7 @@ gh review-kit insights estimate [flags]
 | Flag | Description |
 | --- | --- |
 | `--comment-types` | Comment types to estimate (default: all). Allowed: `review_body`, `review_comment`, `issue_comment` |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--labels` | Include only PRs that have at least one of the given labels |
 | `--limit` | Cap PR count to consider (default: 0 = no cap) |
 | `--merged` | Include only merged pull requests (default: false) |
@@ -222,7 +222,7 @@ gh review-kit insights validate --dataset DIR [flags]
 | Flag | Description |
 | --- | --- |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--strict` | Exit non-zero when any issue is reported (default: false) |
 
 ### Examples
@@ -253,7 +253,7 @@ gh review-kit insights stats --dataset DIR [flags]
 | Flag | Description |
 | --- | --- |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Output format: `text`, `json` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--group-by` | Grouping key: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort` (default: `comment_type`) |
 | `--min-count` | Drop rows with fewer than this many records (default: 0) |
 | `--top` | Keep only the top N rows after sorting (default: 0 = keep all) |
@@ -337,7 +337,7 @@ gh review-kit insights bundle --dataset DIR --output-dir DIR [flags]
 | `--authors` | Filter by authors |
 | `--comment-types` | Filter by comment types (review_body, review_comment, issue_comment) |
 | `--dataset` | Dataset directory (required) |
-| `--format` | Summary format: `text`, `json` (default: `text`) |
+| `--format` | Summary format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--group-by` | Grouping key: `comment_type`, `repo`, `author`, `review_state`, `path_prefix`, `label`, `copilot_source`, `copilot_effort` (empty = single stream) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--max-bytes` | Maximum bytes per bundle (default: 0 = no byte cap) |
@@ -379,7 +379,7 @@ gh review-kit insights suggest-rules --dataset DIR [flags]
 | `--comment-types` | Filter by comment types |
 | `--dataset` | Dataset directory (required) |
 | `--examples` | Number of evidence examples per topic (default: 3) |
-| `--format` | Output format: `text`, `json`, `markdown` (default: `text`) |
+| `--format` | Output format: `text`, `json`, `markdown` (alias `md`; default: `text`) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--min-count` | Drop topics matched fewer than this many times (default: 3) |
 | `--min-length` | Minimum trimmed body length in bytes (default: 0) |
@@ -421,7 +421,7 @@ gh review-kit insights report --dataset DIR [flags]
 | `--comment-types` | Filter by comment types |
 | `--dataset` | Dataset directory (required) |
 | `--examples` | Number of evidence examples per topic (default: 3) |
-| `--format` | Output format: `markdown`, `json` (default: `markdown`) |
+| `--format` | Output format: `markdown` (alias `md`), `json` (default: `markdown`) |
 | `--include-bots` | Include bot-authored comments (default: false) |
 | `--min-count` | Drop topics matched fewer than this many times (default: 3) |
 | `--min-length` | Minimum trimmed body length in bytes (default: 0) |

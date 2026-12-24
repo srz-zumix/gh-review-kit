@@ -3,6 +3,7 @@ package attestation
 import (
 	"fmt"
 
+	"github.com/srz-zumix/gh-review-kit/internal/output"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
@@ -12,10 +13,25 @@ func Render(r *render.Renderer, tags []Tag) error {
 	if r.HasExporter() {
 		return r.RenderExportedData(tags)
 	}
-	for _, tag := range tags {
-		r.WriteLine(fmt.Sprintf("%s=%s", tag.Key, tag.Value))
+	return output.Text(r, func(line func(string)) {
+		writeTags(line, tags)
+	})
+}
+
+func RenderEmbedResult(r *render.Renderer, result *EmbedResult) error {
+	if r.HasExporter() {
+		return r.RenderExportedData(result.Tags)
 	}
-	return nil
+	return output.Text(r, func(line func(string)) {
+		line(fmt.Sprintf("Wrote %s", result.Output))
+		writeTags(line, result.Tags)
+	})
+}
+
+func writeTags(line func(string), tags []Tag) {
+	for _, tag := range tags {
+		line(fmt.Sprintf("%s=%s", tag.Key, tag.Value))
+	}
 }
 
 // RenderPRAssets renders assets found while scanning a pull request
@@ -27,26 +43,25 @@ func RenderPRAssets(r *render.Renderer, assets []*PRAsset) error {
 	if r.HasExporter() {
 		return r.RenderExportedData(assets)
 	}
-	for i, asset := range assets {
-		if i > 0 {
-			r.WriteLine("")
-		}
-		r.WriteLine(fmt.Sprintf("%s (%s)", asset.Filename, asset.locationLabel()))
-		if asset.LocationURL != "" {
-			r.WriteLine(fmt.Sprintf("location_url=%s", asset.LocationURL))
-		}
-		switch {
-		case asset.Error != "":
-			r.WriteLine(fmt.Sprintf("error=%s", asset.Error))
-		case !asset.Attested:
-			r.WriteLine("no attestation found")
-		default:
-			for _, tag := range asset.Tags {
-				r.WriteLine(fmt.Sprintf("%s=%s", tag.Key, tag.Value))
+	return output.Text(r, func(line func(string)) {
+		for i, asset := range assets {
+			if i > 0 {
+				line("")
+			}
+			line(fmt.Sprintf("%s (%s)", asset.Filename, asset.locationLabel()))
+			if asset.LocationURL != "" {
+				line(fmt.Sprintf("location_url=%s", asset.LocationURL))
+			}
+			switch {
+			case asset.Error != "":
+				line(fmt.Sprintf("error=%s", asset.Error))
+			case !asset.Attested:
+				line("no attestation found")
+			default:
+				writeTags(line, asset.Tags)
 			}
 		}
-	}
-	return nil
+	})
 }
 
 // RenderAssetUpdates renders the outcome of re-embedding and re-uploading a
@@ -57,28 +72,27 @@ func RenderAssetUpdates(r *render.Renderer, updates []*AssetUpdate) error {
 	if r.HasExporter() {
 		return r.RenderExportedData(updates)
 	}
-	for i, update := range updates {
-		if i > 0 {
-			r.WriteLine("")
-		}
-		r.WriteLine(fmt.Sprintf("%s (%s)", update.Filename, update.locationLabel()))
-		switch {
-		case update.Error != "":
-			r.WriteLine(fmt.Sprintf("error=%s", update.Error))
-		case update.Skipped != "":
-			r.WriteLine(fmt.Sprintf("skipped=%s", update.Skipped))
-		default:
-			r.WriteLine(fmt.Sprintf("old_url=%s", update.OldURL))
-			r.WriteLine(fmt.Sprintf("new_url=%s", update.NewURL))
-			if update.Output != "" {
-				r.WriteLine(fmt.Sprintf("output=%s", update.Output))
+	return output.Text(r, func(line func(string)) {
+		for i, update := range updates {
+			if i > 0 {
+				line("")
 			}
-			for _, tag := range update.Tags {
-				r.WriteLine(fmt.Sprintf("%s=%s", tag.Key, tag.Value))
+			line(fmt.Sprintf("%s (%s)", update.Filename, update.locationLabel()))
+			switch {
+			case update.Error != "":
+				line(fmt.Sprintf("error=%s", update.Error))
+			case update.Skipped != "":
+				line(fmt.Sprintf("skipped=%s", update.Skipped))
+			default:
+				line(fmt.Sprintf("old_url=%s", update.OldURL))
+				line(fmt.Sprintf("new_url=%s", update.NewURL))
+				if update.Output != "" {
+					line(fmt.Sprintf("output=%s", update.Output))
+				}
+				writeTags(line, update.Tags)
 			}
 		}
-	}
-	return nil
+	})
 }
 
 // assetLocationLabel formats an asset location as "body",

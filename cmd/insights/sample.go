@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewSampleCmd creates the 'insights sample' command.
@@ -21,8 +22,7 @@ func NewSampleCmd() *cobra.Command {
 		strategy     string
 		seed         int64
 		output       string
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 		commentTypes []string
 		reviewStates []string
 		authors      []string
@@ -90,7 +90,7 @@ Strategies:
 			if err != nil {
 				return fmt.Errorf("failed to sample dataset %q: %w", dataset, err)
 			}
-			return writeSampleOutput(cmd, records, output, format, exporter)
+			return writeSampleOutput(cmd, records, output, outputOpts.Format, outputOpts.Exporter)
 		},
 	}
 
@@ -109,9 +109,7 @@ Strategies:
 	f.StringVar(&untilFlag, "until", "", "Filter: created at or before this RFC3339 timestamp")
 	f.IntVar(&minLength, "min-length", 0, "Filter: minimum trimmed body length in bytes")
 	f.BoolVar(&includeBots, "include-bots", false, "Include bot-authored comments")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "jsonl", []string{"jsonl"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "jsonl", []string{"jsonl"})
 	return cmd
 }
 

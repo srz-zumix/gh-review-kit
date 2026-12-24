@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	pkgcopilot "github.com/srz-zumix/gh-review-kit/pkg/copilot"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -16,7 +16,7 @@ import (
 func NewStatusCmd() *cobra.Command {
 	var (
 		repo string
-		opts struct{ Exporter cmdutil.Exporter }
+		opts render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -74,13 +74,13 @@ If pull-request-number is omitted, the pull request for the current branch is us
 				return fmt.Errorf("failed to get the Copilot review status of pull request #%d: %w", pr.GetNumber(), err)
 			}
 
-			return pkgcopilot.RenderReviewStatus(render.NewRenderer(opts.Exporter), status)
+			return pkgcopilot.RenderReviewStatus(render.NewRenderer(opts), status)
 		},
 	}
 
 	f := cmd.Flags()
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format 'owner/repo'")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

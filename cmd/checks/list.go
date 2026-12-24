@@ -12,10 +12,6 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewListCmd creates a new command to list check runs for a pull request
 func NewListCmd() *cobra.Command {
 	var (
@@ -27,7 +23,7 @@ func NewListCmd() *cobra.Command {
 		all        bool
 		details    bool
 		required   cmdflags.MutuallyExclusiveBoolFlags
-		opts       ListOptions
+		opts       render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -86,20 +82,13 @@ check runs. You can also output run IDs and job IDs for use with 'gh run view'.`
 			gh.SortCheckRunsByName(results.CheckRuns)
 
 			// Display check runs
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			renderer.SetColor(colorFlag)
 
-			if len(headers) == 0 {
-				if details {
-					renderer.RenderCheckRunsDetails(results.CheckRuns)
-				} else {
-					renderer.RenderCheckRuns(results.CheckRuns, nil)
-				}
-			} else {
-				renderer.RenderCheckRuns(results.CheckRuns, headers)
+			if len(headers) == 0 && details {
+				return renderer.RenderCheckRunsDetails(results.CheckRuns)
 			}
-
-			return nil
+			return renderer.RenderCheckRuns(results.CheckRuns, headers)
 		},
 	}
 
@@ -112,7 +101,7 @@ check runs. You can also output run IDs and job IDs for use with 'gh run view'.`
 	f.StringSliceVarP(&headers, "headers", "H", []string{}, "Columns to display (NAME, STATUS, CONCLUSION, RUN_ID, JOB_ID, etc.)")
 	required.AddNoPrefixFlag(cmd, "required", "Show only required check runs", "Show only non-required check runs")
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Use color in output")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

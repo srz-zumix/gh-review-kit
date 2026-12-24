@@ -7,6 +7,7 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -22,7 +23,7 @@ func NewListCmd() *cobra.Command {
 		paths        []string
 		noRedact     bool
 		colorFlag    string
-		opts         struct{ Exporter cmdutil.Exporter }
+		opts         render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -74,7 +75,7 @@ misses feedback left as part of a review.`,
 				return fmt.Errorf("failed to list review feedback for pull request #%d: %w", pr.GetNumber(), err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			renderer.SetColor(colorFlag)
 			return insights.RenderPRComments(renderer, comments)
 		},
@@ -88,7 +89,7 @@ misses feedback left as part of a review.`,
 	f.StringSliceVar(&paths, "path", nil, "Restrict inline review comments to these path prefixes, repeatable (optional)")
 	f.BoolVar(&noRedact, "no-redact", false, "Disable conservative secret/token redaction (optional, default: false)")
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Use color in output")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

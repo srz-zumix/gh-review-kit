@@ -3,7 +3,6 @@ package insights
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -13,12 +12,11 @@ import (
 // NewStatsCmd creates the 'insights stats' command.
 func NewStatsCmd() *cobra.Command {
 	var (
-		dataset  string
-		groupBy  string
-		top      int
-		minCount int
-		format   string
-		exporter cmdutil.Exporter
+		dataset    string
+		groupBy    string
+		top        int
+		minCount   int
+		outputOpts render.RendererOptions
 	)
 
 	cmd := &cobra.Command{
@@ -55,7 +53,7 @@ new dataset to record it. Copilot comments are bot comments, so extract with
 			if err != nil {
 				return fmt.Errorf("failed to compute stats for dataset %q: %w", dataset, err)
 			}
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(outputOpts)
 			if err := insights.RenderStats(renderer, result); err != nil {
 				return fmt.Errorf("failed to render stats for dataset %q: %w", dataset, err)
 			}
@@ -68,8 +66,6 @@ new dataset to record it. Copilot comments are bot comments, so extract with
 	f.StringVar(&groupBy, "group-by", "comment_type", "Grouping key: comment_type, repo, author, review_state, path_prefix, label, copilot_source, copilot_effort")
 	f.IntVar(&top, "top", 0, "Keep only the top N rows after sorting (0 = keep all)")
 	f.IntVar(&minCount, "min-count", 0, "Drop rows with fewer than this many records")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "text", []string{"text"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, "text", []string{"text", render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }

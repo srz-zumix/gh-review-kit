@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-review-kit/pkg/insights"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // NewReportCmd creates the 'insights report' command.
@@ -16,8 +16,7 @@ func NewReportCmd() *cobra.Command {
 		dataset      string
 		topicsFile   string
 		output       string
-		format       string
-		exporter     cmdutil.Exporter
+		outputOpts   render.RendererOptions
 		minCount     int
 		minReviewers int
 		examples     int
@@ -94,7 +93,7 @@ which topics should become coding rules.`,
 				w = f
 			}
 			switch {
-			case exporter != nil:
+			case outputOpts.Exporter != nil:
 				return insights.WriteReportJSON(w, r)
 			default:
 				return insights.WriteReportMarkdown(w, r)
@@ -117,8 +116,6 @@ which topics should become coding rules.`,
 	f.StringVar(&untilFlag, "until", "", "Filter: created at or before this RFC3339 timestamp")
 	f.IntVar(&minLength, "min-length", 0, "Filter: minimum trimmed body length in bytes")
 	f.BoolVar(&includeBots, "include-bots", false, "Include bot-authored comments")
-	if err := cmdflags.AddFormatFlags(cmd, &exporter, &format, "markdown", []string{"markdown"}); err != nil {
-		panic(err)
-	}
+	cmdflags.AddFormatFlags(cmd, &outputOpts, render.FormatMarkdown, []string{render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }

@@ -93,3 +93,20 @@ func TestRenderPRCommentsJSON(t *testing.T) {
 		t.Fatalf("unexpected decoded result: %+v", decoded)
 	}
 }
+
+func TestRenderPRCommentsMarkdownPreservesMultilineBody(t *testing.T) {
+	sr := render.NewStringRenderer(nil)
+	sr.Renderer.Markdown = true
+	body := "Try this:\n```go\nexample()\n```\n# Still part of the comment"
+	comments := []*Comment{
+		{ID: 17, Type: CommentTypeIssueComment, Author: "example-reviewer", Body: body},
+	}
+	if err := RenderPRComments(&sr.Renderer, comments); err != nil {
+		t.Fatal(err)
+	}
+	want := "````text\n17 issue_comment\nauthor=example-reviewer\n" +
+		"created_at=0001-01-01T00:00:00Z\nurl=\nbody=" + body + "\n````\n"
+	if got := sr.Stdout.String(); got != want {
+		t.Fatalf("Markdown output = %q, want %q", got, want)
+	}
+}
