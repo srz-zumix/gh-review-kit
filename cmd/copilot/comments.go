@@ -140,7 +140,9 @@ only in interactive mode, so they have no effect here.
 Use --language to have the evaluation reason written in a specific language.
 
 Use --reply-reason with --evaluate to post each evaluation reason as a reply
-in its review thread before applying verdicts. If an evaluation or reply
+in its review thread before applying verdicts. Each reply ends with a footer
+naming the evaluator CLI and --model (when given), since GitHub attributes the
+reply to the authenticated account. If an evaluation or reply
 fails, no verdict is applied to the selected comments in that thread. Use
 --dryrun to preview the reply and verdict actions without applying them; the
 evaluator still runs with its configured tool permissions. A later failure

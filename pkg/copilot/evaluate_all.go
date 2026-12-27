@@ -39,7 +39,7 @@ func EvaluateAll(ctx context.Context, g *gh.GitHubClient, repo repository.Reposi
 				continue
 			}
 			res.Action = ActionNone
-			reply, err := replyEvaluationReason(ctx, g, repo, prNumber, res.Comment, res.Evaluation.Reason, dryRun)
+			reply, err := replyEvaluationReason(ctx, g, repo, prNumber, res.Comment, res.Evaluation.Reason, opts.Evaluator, opts.Model, dryRun)
 			res.Reply = reply
 			if err != nil {
 				res.Error = err.Error()
