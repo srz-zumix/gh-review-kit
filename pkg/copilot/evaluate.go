@@ -79,7 +79,8 @@ type EvaluateOptions struct {
 	Sandbox bool
 	// Language, when set, instructs the Copilot CLI to respond in that language.
 	Language string
-	// ReplyReason posts each evaluation reason as a review-thread reply in EvaluateAll.
+	// ReplyReason posts each evaluation reason as a review-thread reply in
+	// EvaluateAll, followed by a footer naming the evaluator and model.
 	ReplyReason bool
 	// LocalCheckout, when set, tells the Copilot CLI that the working directory
 	// is a verified checkout of the pull request's latest commit.
